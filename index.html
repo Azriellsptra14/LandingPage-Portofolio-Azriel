@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portofolio — Muhamad Azriel Saputra Irawan</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0A0F1E;
+    --slate:   #111827;
+    --card:    #151D2E;
+    --cyan:    #00D4FF;
+    --gold:    #FFB347;
+    --purple:  #7C3AED;
+    --text:    #E8EDF5;
+    --muted:   #8892A4;
+    --border:  rgba(0,212,255,0.12);
+    --radius:  14px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  #canvas-bg {
+    position: fixed; inset: 0;
+    z-index: 0; pointer-events: none;
+    opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 6%;
+    backdrop-filter: blur(18px);
+    background: rgba(10,15,30,0.75);
+    border-bottom: 1px solid var(--border);
+    transition: padding .3s;
+  }
+  .nav-logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 1.25rem;
+    color: var(--cyan); letter-spacing: -.5px;
+  }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); font-size: .875rem; font-weight: 500;
+    text-decoration: none; transition: color .2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:-4px; left:0; right:0;
+    height:2px; background:var(--cyan); border-radius:2px;
+    transform:scaleX(0); transform-origin:left; transition:transform .25s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { transform:scaleX(1); }
+  .nav-cta {
+    padding: 9px 22px; border-radius: 50px;
+    background: var(--cyan); color: var(--navy);
+    font-size: .85rem; font-weight: 700;
+    text-decoration: none; transition: box-shadow .25s, transform .2s;
+  }
+  .nav-cta:hover { box-shadow: 0 0 22px rgba(0,212,255,.45); transform: translateY(-1px); }
+
+  /* SECTIONS BASE */
+  section { position: relative; z-index: 1; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 6%; }
+  .section-label {
+    font-size: .75rem; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--cyan);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 48px;
+  }
+  .section-title span { color: var(--cyan); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 120px 6% 80px;
+  }
+  .hero-inner {
+    max-width: 1100px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 340px; gap: 60px; align-items: center;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 50px;
+    background: rgba(0,212,255,.1); border: 1px solid var(--border);
+    font-size: .78rem; color: var(--cyan); font-weight: 500;
+    margin-bottom: 24px;
+  }
+  .hero-tag .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--cyan); animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:.4; transform:scale(.7); }
+  }
+  .hero-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 700; line-height: 1.05; letter-spacing: -1.5px;
+    margin-bottom: 12px;
+  }
+  .hero-name .highlight { color: var(--cyan); }
+  .hero-role {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.35rem);
+    font-weight: 400; color: var(--muted);
+    margin-bottom: 24px; min-height: 2em;
+  }
+  #typed-text { color: var(--gold); font-weight: 600; }
+  .cursor { display: inline-block; width: 2px; height: 1.1em;
+    background: var(--gold); margin-left: 2px; vertical-align: text-bottom;
+    animation: blink .7s step-end infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .hero-desc {
+    font-size: 1rem; color: var(--muted); line-height: 1.75;
+    max-width: 520px; margin-bottom: 36px;
+  }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 13px 28px; border-radius: 50px;
+    background: var(--cyan); color: var(--navy);
+    font-weight: 700; font-size: .9rem;
+    text-decoration: none; transition: all .25s;
+  }
+  .btn-primary:hover { box-shadow: 0 0 28px rgba(0,212,255,.5); transform:translateY(-2px); }
+  .btn-outline {
+    padding: 13px 28px; border-radius: 50px;
+    background: transparent; color: var(--text);
+    font-weight: 600; font-size: .9rem;
+    text-decoration: none; border: 1px solid var(--border);
+    transition: all .25s;
+  }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); transform:translateY(-2px); }
+
+  /* AVATAR */
+  .hero-avatar-wrap { display: flex; justify-content: center; align-items: center; }
+  .avatar-ring {
+    width: 280px; height: 280px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; animation: spin 18s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .avatar-ring::before, .avatar-ring::after {
+    content:''; position:absolute; border-radius:50%;
+    border: 1px solid rgba(0,212,255,.25);
+  }
+  .avatar-ring::before { inset:-20px; }
+  .avatar-ring::after { inset:-40px; border-color: rgba(0,212,255,.1); }
+  .avatar-inner {
+    width: 240px; height: 240px; border-radius: 50%;
+    background: linear-gradient(135deg, #1a2035 0%, #0f172a 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 5rem; animation: spin 18s linear infinite reverse;
+    border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .avatar-inner::after {
+    content:''; position:absolute; inset:0; border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, rgba(0,212,255,.15), transparent 65%);
+  }
+
+  /* STATS */
+  .hero-stats { display: flex; gap: 32px; margin-top: 40px; }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.8rem; font-weight: 700; color: var(--cyan); display: block;
+  }
+  .stat-lbl { font-size: .72rem; color: var(--muted); letter-spacing: .5px; }
+
+  /* EDUCATION */
+  #education { padding: 100px 0; }
+  .edu-timeline { display: flex; flex-direction: column; gap: 24px; }
+  .edu-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 32px;
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 0 24px; align-items: start;
+    transition: border-color .25s, transform .25s;
+    position: relative; overflow: hidden;
+  }
+  .edu-card::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width: 3px; background: var(--cyan); border-radius: 3px 0 0 3px;
+  }
+  .edu-card:hover { border-color: rgba(0,212,255,.4); transform: translateX(4px); }
+  .edu-icon {
+    width: 48px; height: 48px; border-radius: 10px;
+    background: rgba(0,212,255,.1); display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+  }
+  .edu-degree {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem; font-weight: 600; margin-bottom: 4px;
+  }
+  .edu-school { color: var(--cyan); font-size: .9rem; font-weight: 500; margin-bottom: 8px; }
+  .edu-desc { color: var(--muted); font-size: .85rem; line-height: 1.65; }
+  .edu-year {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: .8rem; color: var(--muted);
+    background: rgba(255,255,255,.05);
+    padding: 4px 12px; border-radius: 20px;
+    white-space: nowrap; align-self: start;
+  }
+  .gpa-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 10px; font-size: .78rem; color: var(--gold);
+    background: rgba(255,179,71,.1); padding: 3px 10px; border-radius: 20px;
+    border: 1px solid rgba(255,179,71,.2);
+  }
+  .achievement-list { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+  .achievement-list li { font-size: .82rem; color: var(--muted); display: flex; align-items: flex-start; gap: 7px; }
+  .achievement-list li::before { content: '🏆'; font-size: .8rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* PROJECTS */
+  #projects { padding: 100px 0; }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr));
+    gap: 22px;
+  }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px;
+    display: flex; flex-direction: column; gap: 14px;
+    transition: all .3s; cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .project-card::after {
+    content:''; position:absolute; inset:0; border-radius: var(--radius);
+    background: radial-gradient(circle at 60% 0%, rgba(0,212,255,.07), transparent 60%);
+    opacity:0; transition:opacity .3s;
+  }
+  .project-card:hover { border-color: rgba(0,212,255,.4); transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .project-card:hover::after { opacity:1; }
+  .project-header { display:flex; justify-content:space-between; align-items:flex-start; }
+  .project-emoji { font-size: 2rem; }
+  .project-semester {
+    font-size: .72rem; color: var(--muted); background: rgba(255,255,255,.05);
+    padding: 3px 10px; border-radius: 20px; align-self: flex-start;
+  }
+  .project-title {
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1rem;
+  }
+  .project-role { font-size:.78rem; color: var(--cyan); margin-bottom: 4px; }
+  .project-desc { color: var(--muted); font-size:.84rem; line-height:1.65; flex:1; }
+  .project-bullets { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .project-bullets li { font-size: .8rem; color: var(--muted); display: flex; align-items: flex-start; gap: 7px; }
+  .project-bullets li::before { content:'▸'; color: var(--cyan); flex-shrink:0; margin-top:1px; }
+  .project-tags { display:flex; flex-wrap:wrap; gap:7px; }
+  .tag {
+    padding: 3px 10px; border-radius: 20px;
+    background: rgba(124,58,237,.15); border: 1px solid rgba(124,58,237,.3);
+    font-size: .72rem; color: #a78bfa; font-weight: 500;
+  }
+  .tag.cyan { background:rgba(0,212,255,.1); border-color:rgba(0,212,255,.25); color:var(--cyan); }
+  .tag.gold  { background:rgba(255,179,71,.1); border-color:rgba(255,179,71,.25); color:var(--gold); }
+
+  /* ORGANIZATIONS */
+  #organizations { padding: 100px 0; }
+  .org-list { display: flex; flex-direction: column; gap: 20px; }
+  .org-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 26px 30px;
+    display: grid; grid-template-columns: 56px 1fr auto;
+    gap: 0 20px; align-items: start;
+    transition: all .25s;
+  }
+  .org-card:hover { border-color: rgba(255,179,71,.35); transform: translateX(4px); }
+  .org-logo {
+    width:48px; height:48px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+    background: rgba(255,179,71,.1); border:1px solid rgba(255,179,71,.2);
+  }
+  .org-role { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:1rem; margin-bottom:4px; }
+  .org-name { color: var(--gold); font-size:.88rem; font-weight:500; margin-bottom:8px; }
+  .org-desc { color:var(--muted); font-size:.84rem; line-height:1.65; }
+  .org-bullets { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .org-bullets li { font-size: .8rem; color: var(--muted); display: flex; align-items: flex-start; gap: 7px; }
+  .org-bullets li::before { content:'▸'; color: var(--gold); flex-shrink:0; margin-top:1px; }
+  .org-period {
+    font-size:.78rem; color:var(--muted);
+    background:rgba(255,255,255,.05); padding:4px 12px; border-radius:20px;
+    white-space:nowrap;
+  }
+  .award-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 10px; font-size: .78rem; color: var(--cyan);
+    background: rgba(0,212,255,.08); padding: 3px 10px; border-radius: 20px;
+    border: 1px solid rgba(0,212,255,.2);
+  }
+
+  /* SKILLS */
+  #skills { padding: 100px 0; }
+  .skills-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+  .skill-group-title {
+    font-family:'Space Grotesk',sans-serif; font-size:1rem; font-weight:600;
+    color: var(--text); margin-bottom:24px; padding-bottom:12px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:10px;
+  }
+  .skill-group-title::before { content:''; width:4px; height:18px; background:var(--cyan); border-radius:2px; }
+  .skill-group-title.gold::before { background:var(--gold); }
+  .tech-grid { display:flex; flex-wrap:wrap; gap:10px; }
+  .tech-chip {
+    display:flex; align-items:center; gap:8px;
+    padding:8px 14px; border-radius:10px;
+    background: var(--card); border:1px solid var(--border);
+    font-size:.82rem; font-weight:500; transition:all .2s;
+  }
+  .tech-chip:hover { border-color:var(--cyan); color:var(--cyan); transform:translateY(-2px); }
+  .tech-chip span { font-size:1.1rem; }
+  .soft-list { display:flex; flex-direction:column; gap:14px; }
+  .soft-item {}
+  .soft-header { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .soft-name { font-size:.875rem; font-weight:500; }
+  .soft-pct { font-size:.78rem; color:var(--muted); }
+  .bar-bg { height:6px; background:rgba(255,255,255,.06); border-radius:3px; overflow:hidden; }
+  .bar-fill {
+    height:100%; border-radius:3px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    width:0; transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .bar-fill.gold-grad { background: linear-gradient(90deg, var(--gold), #FF6B6B); }
+
+  /* LANGUAGES */
+  #languages { padding: 100px 0; }
+  .lang-grid { display:flex; flex-wrap:wrap; gap:20px; }
+  .lang-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:28px 32px;
+    flex:1; min-width:200px; text-align:center;
+    transition:all .3s; position:relative; overflow:hidden;
+  }
+  .lang-card:hover { border-color:rgba(0,212,255,.4); transform:translateY(-5px);
+    box-shadow:0 20px 50px rgba(0,0,0,.4); }
+  .lang-flag { font-size:2.8rem; margin-bottom:12px; display:block; }
+  .lang-name { font-family:'Space Grotesk',sans-serif; font-size:1.1rem; font-weight:600; margin-bottom:6px; }
+  .lang-level {
+    display:inline-block; padding:4px 14px; border-radius:20px;
+    font-size:.75rem; font-weight:600; letter-spacing:.5px; margin-bottom:14px;
+  }
+  .lang-level.native { background:rgba(0,212,255,.15); color:var(--cyan); border:1px solid rgba(0,212,255,.3); }
+  .lang-level.advanced { background:rgba(124,58,237,.15); color:#a78bfa; border:1px solid rgba(124,58,237,.3); }
+  .lang-dots { display:flex; justify-content:center; gap:5px; }
+  .dot-fill, .dot-empty { width:8px; height:8px; border-radius:50%; }
+  .dot-fill { background:var(--cyan); }
+  .dot-empty { background:rgba(255,255,255,.12); }
+
+  /* CONTACT */
+  #contact { padding: 100px 0 60px; }
+  .contact-inner {
+    background: var(--card); border:1px solid var(--border);
+    border-radius: 24px; padding: 60px;
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .contact-inner::before {
+    content:''; position:absolute; inset:0; border-radius:24px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,212,255,.08), transparent 65%);
+  }
+  .contact-inner > * { position:relative; z-index:1; }
+  .contact-title {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(1.8rem,4vw,2.8rem); font-weight:700; margin-bottom:16px;
+  }
+  .contact-desc { color:var(--muted); max-width:480px; margin:0 auto 40px; line-height:1.75; }
+  .contact-links { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+  .contact-link {
+    display:flex; align-items:center; gap:9px;
+    padding:12px 22px; border-radius:12px;
+    background: rgba(255,255,255,.05); border:1px solid var(--border);
+    color:var(--text); text-decoration:none; font-size:.875rem; font-weight:500;
+    transition:all .25s;
+  }
+  .contact-link:hover { border-color:var(--cyan); color:var(--cyan); background:rgba(0,212,255,.07); }
+  .contact-link .icon { font-size:1.1rem; }
+  footer {
+    text-align:center; padding:32px;
+    border-top:1px solid var(--border);
+    color:var(--muted); font-size:.8rem;
+    position:relative; z-index:1;
+  }
+  footer span { color:var(--cyan); }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity:0; transform:translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-delay-1 { transition-delay:.1s; }
+  .reveal-delay-2 { transition-delay:.2s; }
+  .reveal-delay-3 { transition-delay:.3s; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns:1fr; }
+    .hero-avatar-wrap { display:none; }
+    .skills-wrap { grid-template-columns:1fr; }
+    nav .nav-links { display:none; }
+  }
+  @media (max-width: 600px) {
+    .edu-card { grid-template-columns:auto 1fr; }
+    .edu-year { grid-column:2; }
+    .org-card { grid-template-columns:48px 1fr; }
+    .org-period { grid-column:2; }
+    .contact-inner { padding:36px 24px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .avatar-ring, .avatar-inner { animation:none; }
+    .reveal { transition:none; opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">MA.</span>
+  <ul class="nav-links">
+    <li><a href="#education">Pendidikan</a></li>
+    <li><a href="#projects">Proyek</a></li>
+    <li><a href="#organizations">Organisasi</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#languages">Bahasa</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hubungi Saya</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag"><span class="dot"></span> Open to Opportunities</div>
+      <h1 class="hero-name">Hi, Saya<br><span class="highlight">Muhamad Azriel</span></h1>
+      <p class="hero-role"><span id="typed-text"></span><span class="cursor"></span></p>
+      <p class="hero-desc">
+        Mahasiswa S1 Sistem Informasi Universitas Bakrie dengan minat mendalam di bidang data analytics. 
+        Berpengalaman dalam analisis data, visualisasi, dan statistical modeling menggunakan Excel, SQL, 
+        Power BI, Tableau, dan Python — mengubah data mentah menjadi insight yang actionable.
+      </p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn-primary">Lihat Proyek Saya</a>
+        <a href="https://bit.ly/Portfolio_Azriel" target="_blank" class="btn-outline">Portfolio ↗</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num" data-target="5">0</span><span class="stat-lbl">Proyek Data</span></div>
+        <div class="stat"><span class="stat-num" data-target="4">0</span><span class="stat-lbl">Pengalaman Org</span></div>
+        <div class="stat"><span class="stat-num" data-target="373">0</span><span class="stat-lbl">IPK × 100</span></div>
+      </div>
+    </div>
+    <div class="hero-avatar-wrap">
+      <div class="avatar-ring">
+        <div class="avatar-inner">📊</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="container">
+    <p class="section-label reveal">Riwayat Akademik</p>
+    <h2 class="section-title reveal">Pendidikan yang <span>Ditempuh</span></h2>
+    <div class="edu-timeline">
+
+      <div class="edu-card reveal">
+        <div class="edu-icon">🎓</div>
+        <div class="edu-body">
+          <div class="edu-degree">S1 Sistem Informasi</div>
+          <div class="edu-school">Universitas Bakrie — Jakarta</div>
+          <div class="edu-desc">
+            Relevant courses: Database Systems, Introduction to Information Technology, 
+            Introduction to Statistics, Statistics, Data Structures, Programming Algorithms, dan Business Intelligence.
+          </div>
+          <div class="gpa-badge">⭐ IPK 3.73 / 4.00</div>
+          <ul class="achievement-list">
+            <li>3rd Place Business Plan 2023</li>
+          </ul>
+        </div>
+        <span class="edu-year">Sep 2023 — Sekarang</span>
+      </div>
+
+      <div class="edu-card reveal reveal-delay-1">
+        <div class="edu-icon">🏫</div>
+        <div class="edu-body">
+          <div class="edu-degree">Online Business and Marketing</div>
+          <div class="edu-school">SMKN 6 Jakarta Selatan</div>
+          <div class="edu-desc">
+            Mengembangkan keterampilan desain, fotografi, dan videografi selama masa sekolah dengan aktif mengikuti kompetisi nasional.
+          </div>
+          <ul class="achievement-list">
+            <li>3rd Place Photography LRT City Cibubur</li>
+            <li>Videography Champion Siberkreasi</li>
+          </ul>
+        </div>
+        <span class="edu-year">Jul 2020 — Mei 2023</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <p class="section-label reveal">Karya Mandiri</p>
+    <h2 class="section-title reveal">Independent <span>Project</span></h2>
+    <div class="projects-grid">
+
+      <div class="project-card reveal">
+        <div class="project-header">
+          <span class="project-emoji">🏠</span>
+          <span class="project-semester">Semester 1</span>
+        </div>
+        <div class="project-title">Housing Price Data Analysis</div>
+        <div class="project-role">Data Analyst — Algorithm & Programming Practicum</div>
+        <ul class="project-bullets">
+          <li>Regresi linier sederhana untuk mengukur pengaruh luas rumah & jumlah kamar terhadap harga.</li>
+          <li>Menggunakan Python (scipy, plotly) di Google Colab untuk eksplorasi & analisis data.</li>
+          <li>Membuat visualisasi interaktif untuk menampilkan pola dan hasil regresi.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag cyan">Python</span>
+          <span class="tag cyan">Google Colab</span>
+          <span class="tag">scipy</span>
+          <span class="tag">plotly</span>
+          <span class="tag gold">Linear Regression</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-header">
+          <span class="project-emoji">📈</span>
+          <span class="project-semester">Semester 1</span>
+        </div>
+        <div class="project-title">Sales Profit & Trend Analysis Using Tableau</div>
+        <div class="project-role">Data Analyst — Introduction to IT Practicum</div>
+        <ul class="project-bullets">
+          <li>Membuat visualisasi data penjualan menggunakan Tableau.</li>
+          <li>Merancang line & area chart untuk menampilkan tren penjualan bulanan.</li>
+          <li>Membangun peta interaktif distribusi geografis profit per region.</li>
+          <li>Menambahkan label dan color gradient untuk membedakan rentang profit.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag gold">Tableau</span>
+          <span class="tag cyan">Data Viz</span>
+          <span class="tag">Geospatial</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-header">
+          <span class="project-emoji">📊</span>
+          <span class="project-semester">Semester 3</span>
+        </div>
+        <div class="project-title">Employee Data Statistical Analysis</div>
+        <div class="project-role">Data Analyst — Statistics Final Exam Project</div>
+        <ul class="project-bullets">
+          <li>Z-test dua sisi, ANOVA satu & dua arah, Tukey's HSD, dan Wilcoxon Signed-Rank Test.</li>
+          <li>Membangun model regresi logistik untuk memprediksi kelulusan berdasarkan Post-Test Score & Age.</li>
+          <li>Analisis distribusi variabel menggunakan histogram untuk identifikasi pola.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag cyan">Excel</span>
+          <span class="tag gold">Statistics</span>
+          <span class="tag">Hypothesis Testing</span>
+          <span class="tag">ANOVA</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal">
+        <div class="project-header">
+          <span class="project-emoji">🌐</span>
+          <span class="project-semester">Semester 5</span>
+        </div>
+        <div class="project-title">Global Superstore BI Dashboard</div>
+        <div class="project-role">Data Analyst — Business Intelligence</div>
+        <ul class="project-bullets">
+          <li>Merancang Star Schema dengan 1 fact table & 5 dimension tables + pendekatan Snowflake.</li>
+          <li>Mengembangkan DAX expressions & Time Intelligence untuk Sales YoY Growth, Total Profit, dan Profit Margin %.</li>
+          <li>Mengungkap "The Furniture Trap" — kerugian operasional -$64k pada kategori tables.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag cyan">Power BI</span>
+          <span class="tag gold">DAX</span>
+          <span class="tag">Star Schema</span>
+          <span class="tag">Data Storytelling</span>
+        </div>
+      </div>
+
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-header">
+          <span class="project-emoji">🔧</span>
+          <span class="project-semester">Semester 5</span>
+        </div>
+        <div class="project-title">Advanced Data Transformation & Wrangling Pipeline</div>
+        <div class="project-role">Data Analyst — Statistics Final Exam Project</div>
+        <ul class="project-bullets">
+          <li>Otomatisasi data cleaning pipeline di Power Query dari format wide (pivoted) ke long format.</li>
+          <li>Menangani null values, inkonsistensi struktural, dan field data yang tidak terstandarisasi.</li>
+          <li>Memastikan dataset 100% siap untuk kalkulasi agregat & analisis multidimensi.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag cyan">Power Query</span>
+          <span class="tag gold">Data Wrangling</span>
+          <span class="tag">ETL</span>
+          <span class="tag">Power BI</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ORGANIZATIONS -->
+<section id="organizations">
+  <div class="container">
+    <p class="section-label reveal">Keterlibatan & Kepemimpinan</p>
+    <h2 class="section-title reveal">Pengalaman <span>Organisasi</span></h2>
+    <div class="org-list">
+
+      <div class="org-card reveal">
+        <div class="org-logo">🏆</div>
+        <div>
+          <div class="org-role">Head of Public Relations Department</div>
+          <div class="org-name">HMSI Universitas Bakrie</div>
+          <ul class="org-bullets">
+            <li>Meraih predikat "Best Department" HMSI periode 2025/2026 atas performa departemen yang outstanding.</li>
+            <li>Memimpin dua sub-divisi: Creative Division dan Media & Information Division.</li>
+            <li>Mengelola pipeline komunikasi dan media partnership untuk program-program besar.</li>
+          </ul>
+          <div class="award-badge">🥇 Best Department 2025/2026</div>
+        </div>
+        <span class="org-period">Sep 2025 — Jun 2026</span>
+      </div>
+
+      <div class="org-card reveal reveal-delay-1">
+        <div class="org-logo">📣</div>
+        <div>
+          <div class="org-role">Staff of Public Relations Department</div>
+          <div class="org-name">HMSI Universitas Bakrie</div>
+          <ul class="org-bullets">
+            <li>Mengelola publikasi media sosial dan pengumuman event secara akurat dan tepat waktu.</li>
+            <li>Merancang materi promosi dan mendokumentasikan event untuk meningkatkan visibilitas organisasi.</li>
+            <li>Memimpin Creative Division untuk program SIF Awarding — mengawasi desain, konsep, dan eksekusi.</li>
+            <li>Nominasi Best Male Member HMSI 2024/2025.</li>
+          </ul>
+        </div>
+        <span class="org-period">Sep 2024 — Jun 2025</span>
+      </div>
+
+      <div class="org-card reveal reveal-delay-2">
+        <div class="org-logo">🎽</div>
+        <div>
+          <div class="org-role">Creative Team — Event Documentation</div>
+          <div class="org-name">Pelita Jaya Maroon Cup</div>
+          <ul class="org-bullets">
+            <li>Mendesain materi event: ID card panitia, kartu peserta, lanyard, seragam, dan aset visual lainnya.</li>
+            <li>Mendokumentasikan event melalui fotografi dan videografi untuk menangkap momen kunci.</li>
+            <li>Berkoordinasi dengan tim kreatif dan operasional untuk menjaga konsistensi.</li>
+          </ul>
+        </div>
+        <span class="org-period">Des 2024 — Jan 2025</span>
+      </div>
+
+      <div class="org-card reveal reveal-delay-3">
+        <div class="org-logo">🎭</div>
+        <div>
+          <div class="org-role">Documentation & Media — Fotografer & Videografer</div>
+          <div class="org-name">Melodiam Terrae</div>
+          <ul class="org-bullets">
+            <li>Memotret dan merekam aktivitas event: portrait anggota, rehearsal, dan live performance.</li>
+            <li>Menyediakan konten visual untuk publikasi dan arsip pasca-event.</li>
+            <li>Berkolaborasi dengan tim untuk merencanakan workflow dokumentasi dalam jadwal ketat.</li>
+          </ul>
+        </div>
+        <span class="org-period">Jul 2024 — Feb 2025</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label reveal">Kompetensi</p>
+    <h2 class="section-title reveal">Technical & <span>Soft Skills</span></h2>
+    <div class="skills-wrap">
+
+      <!-- TECHNICAL -->
+      <div class="reveal">
+        <div class="skill-group-title">Technical Skills</div>
+        <div class="tech-grid">
+          <div class="tech-chip"><span>🐍</span> Python</div>
+          <div class="tech-chip"><span>🗄️</span> SQL</div>
+          <div class="tech-chip"><span>📊</span> Power BI</div>
+          <div class="tech-chip"><span>📉</span> Tableau</div>
+          <div class="tech-chip"><span>📗</span> Microsoft Excel</div>
+          <div class="tech-chip"><span>💻</span> Visual Studio</div>
+          <div class="tech-chip"><span>🔬</span> scipy</div>
+          <div class="tech-chip"><span>📈</span> plotly</div>
+          <div class="tech-chip"><span>⚡</span> DAX</div>
+          <div class="tech-chip"><span>🔄</span> Power Query</div>
+          <div class="tech-chip"><span>❄️</span> Star/Snowflake Schema</div>
+          <div class="tech-chip"><span>🧮</span> Statistical Modeling</div>
+        </div>
+      </div>
+
+      <!-- SOFT SKILLS -->
+      <div class="reveal reveal-delay-1">
+        <div class="skill-group-title gold">Soft Skills</div>
+        <div class="soft-list">
+          <div class="soft-item">
+            <div class="soft-header"><span class="soft-name">Problem Solving</span><span class="soft-pct">92%</span></div>
+            <div class="bar-bg"><div class="bar-fill" data-w="92"></div></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-header"><span class="soft-name">Team Collaboration</span><span class="soft-pct">95%</span></div>
+            <div class="bar-bg"><div class="bar-fill gold-grad" data-w="95"></div></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-header"><span class="soft-name">Public Speaking</span><span class="soft-pct">85%</span></div>
+            <div class="bar-bg"><div class="bar-fill" data-w="85"></div></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-header"><span class="soft-name">Data Storytelling</span><span class="soft-pct">90%</span></div>
+            <div class="bar-bg"><div class="bar-fill gold-grad" data-w="90"></div></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-header"><span class="soft-name">Leadership & Manajemen</span><span class="soft-pct">88%</span></div>
+            <div class="bar-bg"><div class="bar-fill" data-w="88"></div></div>
+          </div>
+          <div class="soft-item">
+            <div class="soft-header"><span class="soft-name">Creative Design</span><span class="soft-pct">80%</span></div>
+            <div class="bar-bg"><div class="bar-fill gold-grad" data-w="80"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<section id="languages">
+  <div class="container">
+    <p class="section-label reveal">Komunikasi</p>
+    <h2 class="section-title reveal">Bahasa yang <span>Dikuasai</span></h2>
+    <div class="lang-grid">
+
+      <div class="lang-card reveal">
+        <span class="lang-flag">🇮🇩</span>
+        <div class="lang-name">Bahasa Indonesia</div>
+        <span class="lang-level native">Native / Fluent</span>
+        <div class="lang-dots">
+          <div class="dot-fill"></div><div class="dot-fill"></div><div class="dot-fill"></div>
+          <div class="dot-fill"></div><div class="dot-fill"></div>
+        </div>
+      </div>
+
+      <div class="lang-card reveal reveal-delay-1">
+        <span class="lang-flag">🇬🇧</span>
+        <div class="lang-name">English</div>
+        <span class="lang-level advanced">Intermediate</span>
+        <div class="lang-dots">
+          <div class="dot-fill"></div><div class="dot-fill"></div><div class="dot-fill"></div>
+          <div class="dot-empty"></div><div class="dot-empty"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner reveal">
+      <p class="section-label" style="justify-content:center;display:flex;">Mari Terhubung</p>
+      <h2 class="contact-title">Punya proyek data atau<br>ingin berkolaborasi? <span style="color:var(--cyan)">Let's talk!</span></h2>
+      <p class="contact-desc">
+        Saya terbuka untuk peluang magang, proyek freelance analisis data, kolaborasi riset, 
+        atau sekadar diskusi seputar dunia data dan teknologi.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:mazriellsptra@gmail.com" class="contact-link"><span class="icon">✉️</span> mazriellsptra@gmail.com</a>
+        <a href="https://www.linkedin.com/in/azriellsptra" target="_blank" class="contact-link"><span class="icon">💼</span> LinkedIn</a>
+        <a href="https://bit.ly/Portfolio_Azriel" target="_blank" class="contact-link"><span class="icon">🗂️</span> Portfolio</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    Dibuat dengan ❤️ oleh <span>Muhamad Azriel Saputra Irawan</span> · 2025
+  </div>
+</footer>
+
+<script>
+/* PARTICLE CANVAS */
+(function(){
+  const c = document.getElementById('canvas-bg');
+  const ctx = c.getContext('2d');
+  let W, H, pts = [];
+  function resize(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for(let i=0;i<70;i++) pts.push({
+    x: Math.random()*1920, y: Math.random()*1080,
+    vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35,
+    r: Math.random()*1.5+.5
+  });
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1;
+      if(p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,212,255,0.6)'; ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++)
+      for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<140){
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y);
+          ctx.strokeStyle=`rgba(0,212,255,${.18*(1-d/140)})`;
+          ctx.lineWidth=.6; ctx.stroke();
+        }
+      }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* TYPEWRITER */
+(function(){
+  const words = ['Data Analyst','BI Dashboard Developer','Statistical Modeler','Power BI & Tableau Enthusiast','Data Storyteller'];
+  let wi=0,ci=0,del=false;
+  const el = document.getElementById('typed-text');
+  function tick(){
+    const w = words[wi];
+    el.textContent = del ? w.slice(0,ci--) : w.slice(0,ci++);
+    if(!del && ci>w.length){ del=true; setTimeout(tick,1400); return; }
+    if(del && ci<0){ del=false; wi=(wi+1)%words.length; ci=0; setTimeout(tick,400); return; }
+    setTimeout(tick, del ? 50 : 100);
+  }
+  tick();
+})();
+
+/* COUNTER */
+(function(){
+  const nums = document.querySelectorAll('[data-target]');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el=e.target, target=+el.dataset.target;
+      let cur=0;
+      const step=()=>{
+        const inc = Math.max(1, Math.ceil((target-cur)/30));
+        cur=Math.min(cur+inc,target);
+        el.textContent = target===373 ? (cur/100).toFixed(2) : cur;
+        if(cur<target) requestAnimationFrame(step);
+      };
+      step(); obs.unobserve(el);
+    });
+  },{threshold:.5});
+  nums.forEach(n=>obs.observe(n));
+})();
+
+/* SCROLL REVEAL */
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  },{threshold:.12});
+  els.forEach(el=>obs.observe(el));
+})();
+
+/* SKILL BARS */
+(function(){
+  const bars = document.querySelectorAll('.bar-fill');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.style.width=e.target.dataset.w+'%'; obs.unobserve(e.target); }
+    });
+  },{threshold:.3});
+  bars.forEach(b=>obs.observe(b));
+})();
+
+/* NAV SHRINK */
+window.addEventListener('scroll',()=>{
+  document.querySelector('nav').style.padding = scrollY>60 ? '12px 6%' : '18px 6%';
+});
+</script>
+</body>
+</html>
